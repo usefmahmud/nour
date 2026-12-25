@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="نور — خريطة جماعية لانقطاعات الكهرباء في مصر. بلّغ بضغطة، من غير حسابات.">
+  <meta name="theme-color" content="#100d1a">
+  <title>نور — خريطة انقطاعات الكهرباء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="نور — الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M17.5 3.5 9 17h6l-1.5 11.5L23 14h-6l.5-10.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-text"><strong>نور</strong><small>Nour</small></span>
+      </a>
+      <nav class="nav" aria-label="التنقل الرئيسي">
+        <a href="#map">الخريطة</a>
+        <a href="#active">الانقطاعات الحالية</a>
+        <a href="#feed">آخر البلاغات</a>
+        <a href="#how">إزاي بيشتغل</a>
+      </nav>
+      <a class="gh-link" href="https://github.com/usefmahmud/nour" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.3a11.5 11.5 0 0 1 6 0c2.3-1.6 3.3-1.3 3.3-1.3a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> خريطة جماعية · بدون حسابات · بيانات لحظية</div>
+          <h1>النور قطع؟<br><em>خلّي الناس تعرف.</em></h1>
+          <p class="lede">بضغطة واحدة: «النور قطع» أو «النور رجع». البلاغات بتتجمع على خريطة واحدة، وبنحسب كل منطقة النور قاطع فيها من إمتى — عشان تعرف الحقيقة من الناس مش من الإشاعات.</p>
+          <div class="hero-actions">
+            <button class="btn out" id="reportOut" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+              النور قطع عندي
+            </button>
+            <button class="btn back" id="reportBack" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              النور رجع عندي
+            </button>
+          </div>
+          <p class="micro">مفيش تسجيل، مفيش IP بيتخزّن، مفيش تتبّع — إحداثيات + حالة + وقت.</p>
+        </div>
+
+        <div class="power-card">
+          <div class="power-head">
+            <div><span class="kicker">لوحة الكهرباء</span><h2>آخر ٢٤ ساعة</h2></div>
+            <span class="live-badge"><i></i> مباشر</span>
+          </div>
+          <div class="power-main">
+            <div class="power-big"><strong id="heroActive">—</strong><span>انقطاع حالي</span></div>
+            <div class="power-side"><strong id="heroAvg">—</strong><span>متوسط مدة الانقطاع</span><small>دقيقة · من البلاغات المكتملة</small></div>
+          </div>
+          <div class="power-bars">
+            <div class="pb"><span>بلاغات النور قطع</span><b id="heroOut">—</b></div>
+            <div class="pb"><span>بلاغات رجوع النور</span><b id="heroBack">—</b></div>
+          </div>
+          <p class="power-note">الحسابات من بلاغات الناس — مش بيانات رسمية. مدة الانقطاع تقديرية حسب أول وآخر بلاغ في المنطقة.</p>
+        </div>
+      </div>
+
+      <div class="wrap stats-strip" role="list" aria-label="إحصائيات">
+        <div class="stat" role="listitem"><span>انقطاعات حالية</span><strong id="statActive">—</strong><small>مناطق النور قاطع فيها</small></div>
+        <div class="stat" role="listitem"><span>متوسط المدة</span><strong id="statAvg">—</strong><small>دقيقة</small></div>
+        <div class="stat" role="listitem"><span>بلاغات</span><strong id="statTotal">—</strong><small>آخر ٢٤ ساعة</small></div>
+        <div class="stat" role="listitem"><span>محافظات ظهرت</span><strong id="statGovs">—</strong><small>من ٢٧</small></div>
+      </div>
+    </section>
+
+    <div class="wrap dash">
+      <section id="map" class="section">
+        <div class="section-head">
+          <div><span class="kicker">الخريطة</span><h2>فين النور قاطع دلوقتي؟</h2></div>
+          <div class="controls">
+            <label for="hoursSelect" class="sr-only">الفترة</label>
+            <select id="hoursSelect" class="select">
+              <option value="6">آخر ٦ ساعات</option>
+              <option value="12">آخر ١٢ ساعة</option>
+              <option value="24" selected>آخر ٢٤ ساعة</option>
+              <option value="48">آخر ٤٨ ساعة</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="map-grid">
+          <div class="card map-card">
+            <div class="map-wrap">
+              <div id="mapCanvas" aria-label="خريطة انقطاعات الكهرباء"></div>
+              <div class="map-empty" id="mapEmpty" hidden>
+                <strong>الخريطة مضيئة.</strong>
+                <span>مفيش انقطاعات متسجلة دلوقتي — لو النور قطع عندك، بلّغ.</span>
+                <div class="empty-actions">
+                  <button class="btn small out" type="button" data-report="out">النور قطع</button>
+                  <button class="btn small ghost" type="button" data-pick>اختار من الخريطة</button>
+                </div>
+              </div>
+              <div class="map-hint" id="addHint" hidden>اضغط على الخريطة في مكانك</div>
+              <div class="map-legend" aria-hidden="true">
+                <span><i class="dot off"></i> النور قاطع</span>
+                <span><i class="dot on"></i> النور رجع</span>
+              </div>
+            </div>
+            <div class="map-foot">
+              <span>اللون = آخر حالة · الحجم = عدد البلاغات في نفس المنطقة</span>
+              <span id="mapUpdated">—</span>
+            </div>
+          </div>
+
+          <aside class="side-stack">
+            <div class="card active-card">
+              <div class="card-head"><h3>انقطاعات حالية</h3><span class="live-tag"><i></i> مباشر</span></div>
+              <div id="activeList" class="active-list"><p class="muted">مفيش انقطاعات حالية.</p></div>
+            </div>
+            <div class="card feed-card">
+              <div class="card-head"><h3>آخر البلاغات</h3></div>
+              <div id="recentFeed" class="feed-list"><p class="muted">مفيش بلاغات لسه.</p></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="active" class="section">
+        <div class="section-head">
+          <div><span class="kicker">الأطول انقطاعًا</span><h2>مناطق محتاجة نور.</h2></div>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="rank-table">
+              <thead><tr><th>#</th><th>المنطقة</th><th>الحالة</th><th>المدة</th><th>بلاغات</th><th>آخر بلاغ</th></tr></thead>
+              <tbody id="hotBody"><tr><td colspan="6" class="empty-cell">لسه مفيش بلاغات كفاية.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="table-note">المدة بتحسب من أول بلاغ «قطع» في المنطقة لحد بلاغ «رجع» — لو مفيش «رجع» لسه، بنحسب لحد دلوقتي. تقديرية.</p>
+        </div>
+      </section>
+
+      <section id="feed" class="section">
+        <div class="section-head">
+          <div><span class="kicker">المجتمع</span><h2>الخريطة بتبني نفسها بضغطة منك.</h2></div>
+        </div>
+        <div class="grid three">
+          <article class="card how-card"><span class="num">٠١</span><h3>بلّغ بضغطة</h3><p>«النور قطع» أو «النور رجع» — البلاغ بياخد مكانك التقريبي ووقت التسجيل، ومن غير أي حساب.</p></article>
+          <article class="card how-card"><span class="num">٠٢</span><h3>المنطقة بتتجمع</h3><p>البلاغات القريبة من بعض (في حدود ~١.٥ كم) بتتعامل كمنطقة واحدة — وكل ما البلاغات تكتر، الصورة تبقى أوضح.</p></article>
+          <article class="card how-card"><span class="num">٠٣</span><h3>المدة بتتحسب</h3><p>أول «قطع» يبدأ العداد، وأول «رجع» يقفله. اللي لسه مقطوع بيظهر بمدة متزايدة لحظة بلحظة.</p></article>
+        </div>
+      </section>
+
+      <section id="how" class="section">
+        <div class="card about-card">
+          <div>
+            <span class="kicker">المنهجية والخصوصية</span>
+            <h2>أرقام من الشارع… بدون بيانات شخصية.</h2>
+            <p>البلاغات بتتجمّع في مناطق (~١.٥ كم) وبتحسب حالة آخر بلاغ: «قاطع» أو «رجع». المدة = الفرق بين أول «قطع» وآخر «رجع» في نفس المنطقة؛ لو لسه قاطع، بتحسب لحد اللحظة الحالية.</p>
+            <p>بنخزّن إحداثيات النقطة + الحالة + الوقت + ملاحظة اختيارية فقط. مفيش IP، ولا User-Agent، ولا حساب، ولا تتبع مستمر للموقع.</p>
+            <div class="about-links">
+              <a href="https://github.com/usefmahmud/nour/blob/main/docs/methodology.md" target="_blank" rel="noopener">المنهجية ↗</a>
+              <a href="https://github.com/usefmahmud/nour/blob/main/docs/privacy.md" target="_blank" rel="noopener">الخصوصية ↗</a>
+            </div>
+          </div>
+          <div class="about-badge" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5"/><path d="M65 28 42 64h18l-5 28 23-38H60l5-26Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+            <span>إحداثيات + حالة + وقت</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <span>نور — مشروع مفتوح المصدر · <span id="year"></span></span>
+      <span>البلاغات تقديرية · مش مصدر رسمي</span>
+    </div>
+  </footer>
+
+  <!-- report modal -->
+  <div class="modal" id="reportModal" hidden>
+    <div class="modal-backdrop" data-close-report></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <button class="modal-close" type="button" aria-label="إغلاق" data-close-report>×</button>
+      <span class="kicker">بلاغ الكهرباء</span>
+      <h2 id="reportTitle">إيه اللي حاصل عندك؟</h2>
+      <p class="modal-lede">اختار الحالة. البلاغ هيظهر على الخريطة فورًا.</p>
+      <form id="reportForm" class="report-form">
+        <div class="field"><label>المكان</label><div class="coord-box" id="reportCoord">—</div></div>
+        <div class="field">
+          <label>الحالة</label>
+          <div class="status-options" role="radiogroup" aria-label="الحالة">
+            <label class="stopt out"><input type="radio" name="status" value="out"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg><b>النور قطع</b><small>مفيش كهرباء دلوقتي</small></span></label>
+            <label class="stopt back"><input type="radio" name="status" value="back" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><b>النور رجع</b><small>الكهرباء اشتغلت تاني</small></span></label>
+          </div>
+        </div>
+        <div class="field"><label for="reportNote">ملاحظة (اختياري)</label><input id="reportNote" type="text" maxlength="200" placeholder="مثال: من ساعة ونص، الشارع كله"></div>
+        <button class="btn primary wide" type="submit" id="reportSubmit">احفظ البلاغ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
